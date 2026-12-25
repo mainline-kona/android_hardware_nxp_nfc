@@ -18,6 +18,7 @@
  * TML Implementation.
  */
 
+#include <errno.h>
 #include <phDal4Nfc_messageQueueLib.h>
 #include <phNxpConfig.h>
 #include <phNxpLog.h>
@@ -258,7 +259,10 @@ static void* phTmlNfc_TmlThread(void* pParam) {
         dwNoBytesWrRd = gpTransportObj->Read(gpphTmlNfc_Context->pDevHandle,
                                              tMsg.data, PHNCI_MAX_DATA_LEN);
 
-        if (-1 == dwNoBytesWrRd) {
+        if (-ETIMEDOUT == dwNoBytesWrRd) {
+          readRetryDelay = 0;
+          sem_post(&gpphTmlNfc_Context->rxSemaphore);
+        } else if (-1 == dwNoBytesWrRd) {
           NXPLOG_TML_E("NFCC - Error in Read.....\n");
           if (readRetryDelay < MAX_READ_RETRY_DELAY_IN_MILLISEC) {
             /*sleep for 30/60/90/120/150 msec between each read trial in case of

@@ -223,7 +223,7 @@ int NfccI2cTransport::Read(void* pDevHandle, uint8_t* pBuffer,
     return -1;
   } else if (ret_Select == 0) {
     NXPLOG_TML_D("%s Timeout", __func__);
-    return -1;
+    return -ETIMEDOUT;
   } else {
     ret_Read = read(static_cast<int>(reinterpret_cast<intptr_t>(pDevHandle)),
                     pBuffer, totalBytesToRead - numRead);
